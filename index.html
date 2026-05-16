@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sticker Studio Elite - Production Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.05); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.2); }
+        input[type=range]::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          height: 16px; width: 16px;
+          border-radius: 50%; background: #6366f1;
+          cursor: pointer; box-shadow: 0 0 10px rgba(99,102,241,0.4);
+        }
+    </style>
+</head>
+<body class="bg-[#070708] text-slate-200 font-sans selection:bg-indigo-500/30 pb-20">
+
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-indigo-600/10 blur-[120px] rounded-full"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-fuchsia-600/10 blur-[120px] rounded-full"></div>
+    </div>
+
+    <div class="relative z-10 max-w-[1400px] mx-auto px-6 py-8">
+        
+        <header class="flex flex-col md:flex-row items-center justify-between gap-6 mb-10 pb-8 border-b border-white/5">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-tr from-indigo-600 to-fuchsia-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="zap" class="w-6 h-6 text-white fill-current"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-white italic tracking-tight">STICKER STUDIO <span class="text-indigo-500">ELITE</span></h1>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Smart Transparency & SEO Engine v2</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+                <div class="hidden lg:flex items-center gap-4 bg-white/5 px-4 py-2 rounded-full border border-white/10">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Chroma Key: Advanced Range Active</span>
+                </div>
+                <div class="flex items-center gap-3 bg-white/5 px-4 py-2 rounded-2xl border border-white/10 shadow-inner">
+                    <i data-lucide="key" class="w-4 h-4 text-indigo-400"></i>
+                    <input 
+                      type="password" 
+                      id="apiKeyInput"
+                      placeholder="Pega tu API Key de Gemini aquí..."
+                      class="bg-transparent border-none outline-none text-xs text-white placeholder-slate-600 w-56 font-mono"
+                    />
+                </div>
+            </div>
+        </header>
+
+        <section class="mb-12">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xs font-black uppercase tracking-[0.3em] text-indigo-400 flex items-center gap-2">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i> Categorías y Sugerencias (225+ Ideas de Venta)
+            </h2>
+            <button onclick="toggleCategories()" class="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white transition-colors flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5">
+                <span id="btnToggleText">Explorar Todas</span>
+                <i data-lucide="chevron-down" id="arrowToggle" class="w-3 h-3 transition-transform"></i>
+            </button>
+          </div>
+          <div id="categoriesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 transition-all duration-500 overflow-hidden max-h-[130px]">
+              </div>
+        </section>
+
+        <section class="max-w-3xl mx-auto mb-16">
+          <div class="relative group">
+            <div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-fuchsia-500 rounded-3xl blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+            <div class="relative flex flex-col sm:flex-row items-center bg-[#0d0d10] border border-white/10 rounded-3xl p-2">
+              <div class="flex-1 flex items-center w-full px-4">
+                <i data-lucide="search" class="w-5 h-5 text-indigo-500"></i>
+                <input 
+                  type="text"
+                  id="ideaInput"
+                  placeholder="Elige una categoría o escribe tu idea..."
+                  class="w-full bg-transparent border-none focus:ring-0 outline-none text-lg py-5 px-4 text-white placeholder-slate-600 font-bold"
+                />
+              </div>
+              <button id="generateBtn" onclick="generateSticker()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-5 rounded-2xl font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-3">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Diseñar Ahora
+              </button>
+            </div>
+          </div>
+          <div id="statusMessage" class="text-center mt-4 text-[10px] font-bold uppercase tracking-widest text-slate-600 hidden animate-pulse">
+            Idea cargada - Puedes editarla antes de generar
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          
+          <div class="lg:col-span-5 space-y-6">
+            <div id="previewWrapper" class="bg-[#0d0d10] border border-white/10 rounded-[2.5rem] p-8 min-h-[450px] flex flex-col items-center justify-center relative overflow-hidden group">
+               <div class="absolute inset-0 opacity-[0.05] pointer-events-none" style="background-image: linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%, #222), linear-gradient(45deg, #222 25%, transparent 25%, transparent 75%, #222 75%, #222); background-size: 20px 20px; background-position: 0 0, 10px 10px;"></div>
+               
+               <div id="previewPlaceholder" class="text-center opacity-10">
+                    <i data-lucide="image" class="w-32 h-32 mx-auto mb-6"></i>
+                    <p class="font-black uppercase tracking-widest text-sm">Previsualización</p>
+               </div>
+               
+               <div id="previewLoading" class="text-center hidden relative z-10">
+                    <div class="w-16 h-16 border-t-2 border-indigo-600 rounded-full animate-spin mx-auto mb-8"></div>
+                    <p id="loadingStepText" class="text-indigo-400 font-black tracking-widest text-[10px] uppercase animate-pulse">Analizando Nicho y SEO...</p>
+               </div>
+
+               <div id="previewResult" class="relative z-10 w-full flex flex-col items-center gap-8 hidden">
+                    <div class="relative p-2 rounded-3xl group-hover:scale-[1.02] transition-transform duration-500">
+                        <img id="stickerImg" src="" class="max-w-full h-auto object-contain relative z-10 drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)]" alt="Preview"/>
+                    </div>
+                    <div class="flex items-center gap-2 bg-green-500/10 border border-green-500/20 px-4 py-2 rounded-full">
+                        <i data-lucide="shield-check" class="w-3 h-3 text-green-500"></i>
+                        <span class="text-[9px] font-black text-green-500 uppercase tracking-widest">Alpha Clean Pass</span>
+                    </div>
+               </div>
+            </div>
+
+            <div id="downloadCard" class="bg-[#0d0d10] border border-white/10 rounded-3xl p-6 space-y-6 hidden">
+                <div class="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    <span>Resolución de Master (Escalado por IA)</span>
+                    <span class="text-indigo-400" id="sizeLabel">7000px @ 300DPI</span>
+                </div>
+                <input type="range" id="exportSizeSlider" min="3000" max="10000" step="1000" value="7000" oninput="document.getElementById('sizeLabel').innerText = this.value + 'px @ 300DPI'" class="w-full h-1.5 bg-white/5 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                <button onclick="downloadMasterImage()" class="w-full bg-white text-black py-4 rounded-xl font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-indigo-600 hover:text-white transition-all shadow-lg">
+                    <i data-lucide="download" class="w-4 h-4"></i> Exportar HD Master
+                </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+             <div class="bg-[#0d0d10] border border-white/10 rounded-[2.5rem] overflow-hidden">
+                <div class="bg-white/5 px-8 py-5 flex items-center justify-between border-b border-white/5">
+                   <h3 class="text-[10px] font-black uppercase tracking-[0.3em] text-white flex items-center gap-2">
+                      <i data-lucide="layers" class="w-4 h-4 text-indigo-500"></i> SEO & Marketplace Data
+                   </h3>
+                </div>
+                
+                <div id="seoPlaceholder" class="p-20 text-center opacity-10">
+                    <i data-lucide="file-text" class="w-20 h-20 mx-auto mb-4"></i>
+                    <p class="uppercase font-black text-xs tracking-widest">Esperando Generación</p>
+                </div>
+
+                <div id="seoContainer" class="p-8 space-y-6 max-h-[700px] overflow-y-auto custom-scrollbar hidden">
+                    
+                    <div class="group/item relative">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2"><i data-lucide="type" class="w-3 h-3"></i> Título Redbubble</label>
+                            <button onclick="copyText('titleText')" class="p-2 bg-white/5 rounded-lg hover:bg-indigo-600/20 text-indigo-400 transition-all"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                        </div>
+                        <div id="titleText" class="bg-white/5 p-4 rounded-2xl border border-white/5 font-bold text-lg text-white">---</div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2"><i data-lucide="tag" class="w-3 h-3"></i> Etiquetas Principales (SEO)</label>
+                            <button onclick="copyRawText('rawMainTags')" class="text-[10px] font-black uppercase text-indigo-400 bg-indigo-500/10 px-3 py-1.5 rounded-lg hover:bg-indigo-500/20 transition-all">Copiar Todas</button>
+                        </div>
+                        <div id="tagsText" class="bg-white/5 p-4 rounded-2xl border border-white/5 flex flex-wrap gap-2"></div>
+                        <span id="rawMainTags" class="hidden"></span>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2"><i data-lucide="hash" class="w-3 h-3"></i> Etiquetas de Respaldo (Nicho)</label>
+                            <button onclick="copyRawText('rawSupportingTags')" class="text-[10px] font-black uppercase text-slate-400 bg-white/5 px-3 py-1.5 rounded-lg hover:bg-white/10 transition-all">Copiar Todas</button>
+                        </div>
+                        <div id="supportingTagsText" class="bg-white/5 p-4 rounded-2xl border border-white/5 flex flex-wrap gap-2"></div>
+                        <span id="rawSupportingTags" class="hidden"></span>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-2"><i data-lucide="palette" class="w-3 h-3"></i> Color Sugerido para Productos</label>
+                        <div class="bg-white/5 p-4 rounded-2xl border border-white/5 flex items-center gap-4">
+                            <div id="colorPreview" class="w-12 h-12 rounded-xl shadow-inner border border-white/10"></div>
+                            <div class="flex-1">
+                                <p id="colorCode" class="text-xs font-black text-white">#FFFFFF</p>
+                                <p class="text-[9px] uppercase tracking-widest text-slate-500">Perfecto para camisetas y posters</p>
+                            </div>
+                            <button onclick="copyText('colorCode')" class="p-3 bg-white/5 rounded-xl hover:bg-indigo-600/20 text-indigo-400 transition-all"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="relative group/desc">
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 block">Descripción Optimizada</label>
+                        <div class="bg-indigo-500/5 p-5 rounded-2xl border border-indigo-500/10 text-sm text-slate-300 italic leading-relaxed">
+                            <span id="descText">---</span>
+                            <button onclick="copyText('descText')" class="absolute top-2 right-2 opacity-0 group-hover/desc:opacity-100 p-2 text-indigo-400 transition-all"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+
+                </div>
+             </div>
+          </div>
+        </div>
+
+    </div>
+
+    <script>
+        // TRASPASO DIRECTO DE TUS 15 CATEGORÍAS COMPLETAS Y SUS 225 IDEAS ORIGINALES
+        const TRENDING_CATEGORIES = [
+          { id: 1, title: "Weirdcore & Surreal", emoji: "👁️", ideas: ["Floating eyes over a 90s desktop", "A doorway leading into a cloudy sky", "Biblically accurate angel playing gameboy", "Liminal space pool with floating neon signs", "A TV with a human eye inside", "Mushroom with teeth smiling", "Glitchy window error popups over a landscape", "A cat with too many eyes in neon colors", "Surreal staircase leading to a giant moon", "Retro 90s aesthetic 'You are dreaming' text", "Teacup filled with glowing galaxy soup", "Clock melting over a retro computer", "A face made of colorful static", "Floating geometric shapes in a dark room", "Vaporwave statue with glitch eyes"] },
+          { id: 2, title: "Modern Tarot Irónico", emoji: "🎴", ideas: ["The Burnout tarot card with tired skeleton", "The Overthinker tarot card with tangled brain", "The Introvert tarot card avoiding people", "The Caffeine tarot card holding huge coffee", "The Procrastinator tarot card playing games", "The Anxiety tarot card with storm clouds", "The Doomscroller tarot card on a phone", "The Imposter tarot card pointing to mirror", "The Homebody tarot card inside a shell", "The Delusion tarot card looking at fake crown", "The Napper tarot card cat sleeping", "The People Pleaser tarot card carrying others", "The Dissociation tarot card floating away", "The ADHD tarot card with too many tabs open", "The Antisocial tarot card locked door"] },
+          { id: 3, title: "Cozy / Cottagecore", emoji: "🍄", ideas: ["Frog reading a book under a mushroom", "Matcha latte cup with a sleeping cat", "Cozy nintendo switch with vines growing", "Snail carrying a tiny cottage house", "A pot of tea brewing starlight", "Little goblin collecting shiny rocks", "Moth resting on a crystal ball", "Baking bread with magical sparkles", "Cute hedgehog in a teacup", "Vintage key tangled in wildflowers", "Jar of preserved autumn leaves", "Witchy cauldron making soup", "Fairy house inside a hollow log", "Bear wrapped in a blanket drinking cocoa", "Toad sitting on a lilypad with a tiny umbrella"] },
+          { id: 4, title: "Relatable Introvert", emoji: "🔋", ideas: ["Low battery symbol: 'Social Energy 1%'", "Cat in a box: 'Do not perceive me'", "Ghost holding a sign 'I want to go home'", "Turtle hiding in shell 'Nope today'", "UFO beaming me up 'Finally leaving'", "Closed sign 'Closed for social interactions'", "Coffee cup 'My only friend'", "Possum screaming 'Everything is fine'", "A loading bar 'Processing human interaction'", "Sloth in bed 'Too fast for me'", "Cancel plans button pressed", "Headphones 'My anti-people shield'", "Blanket burrito 'Current mood'", "Do not disturb sign with a sleeping moon", "A wall between me and the world"] },
+          { id: 5, title: "Y2K Cyber & Tribal", emoji: "💿", ideas: ["Chrome tribal heart y2k style", "Butterfly with cyber metallic wings", "Starburst retro 2000s vector graphic", "Cherry with chrome spikes", "Barbed wire framing a pink rose", "Cyberpunk flip phone glowing", "Liquid metal typography 'Angel'", "Y2K star aesthetic with neon glow", "Tribal tattoo style dragon chrome", "CD disc reflecting rainbow colors", "Pixelated metallic skull", "Cyber angelic wings sharp vector", "Gamecube controller neon aesthetic", "Glitchy barcode with stars", "Metallic dolphin jumping through neon ring"] },
+          { id: 6, title: "Sarcastic Corporate", emoji: "💼", ideas: ["Trash can on fire 'This meeting'", "Computer screen 'Error: Need more coffee'", "Coffee mug 'Tears of my enemies'", "Graph going down 'My motivation'", "Skeleton typing on keyboard", "Sticky note 'Surviving not thriving'", "Award ribbon 'World's okayest employee'", "Dumpster fire with a smiley face", "Email envelope 'Per my last email'", "Brain in a jar 'Out of office'", "Tired pigeon wearing a tie", "Coffee pot holding a gun", "Loading circle 'Waiting for 5 PM'", "Broken clock 'Time is a construct'", "Robot crying oil tears"] },
+          { id: 7, title: "Bookish & Dark Academia", emoji: "📚", ideas: ["Support local libraries vintage stamp", "Stack of old books with a raven", "A dragon sleeping on a pile of books", "Fountain pen writing constellations", "A cup of tea resting on an open grimoire", "Spine of a book labeled 'Smut Reader'", "Anatomical heart made of book pages", "Skull wearing reading glasses", "Antique bookshelf leading to a portal", "Moth flying out of an old book", "Typewriter with magical glowing paper", "A ghost reading a tiny book", "Bookshelf tangled in dark ivy", "Bookmark with a sword design", "A cup of black coffee and classic literature"] },
+          { id: 8, title: "Pastel Goth / Creepy Cute", emoji: "🦇", ideas: ["Pink bat with a bow tie", "Cute grim reaper holding a balloon", "Pastel boba tea with floating eyeballs", "Zombie teddy bear with pink stitches", "Vampire teeth biting a strawberry", "Skeleton hand holding a pink rose", "Kawaii ghost eating a donut", "Black cat inside a pink pumpkin", "Spiderweb shaped like a heart", "Coffin bed with fluffy pink pillows", "Witch hat with pastel stars", "Voodoo doll with button eyes smiling", "Cauldron bubbling with pink glitter", "Two-headed pastel calf", "Mothman holding a heart balloon"] },
+          { id: 9, title: "Mental Health / ADHD", emoji: "🧠", ideas: ["Brain with 50 browser tabs open", "Dopamine molecule wearing a party hat", "Serotonin molecule wrapped in a blanket", "Battery charging from a plant", "Brain tangled in colorful yarn", "Pill bottle spilling out stars", "Checklist with 'Just surviving' ticked", "A storm cloud raining colorful flowers", "Brain carrying a heavy backpack", "A maze inside a head", "Hourglass filled with coffee beans", "Band-aid covering a broken heart", "Rollercoaster representing my mood", "A shield deflecting bad thoughts", "A tiny sprout growing from a brain"] },
+          { id: 10, title: "Vintage Bootleg Tee", emoji: "👕", ideas: ["90s rap bootleg style of a cute raccoon", "Vintage bootleg design of a fat orange cat", "Bootleg rap tee style for mothman", "90s aesthetic tribute to a capybara", "Vintage graphic tee style for a pigeon", "Bootleg style 'Employee of the month' cat", "90s tribute to a trash panda", "Vintage rap style opossum screaming", "Bootleg 90s graphic of a slice of pizza", "Vintage hip hop style for an alien", "90s bootleg tee of a frog in a car", "Vintage tribute to a sleepy bear", "Bootleg style for a coffee mug", "90s rap tee graphic of a skeleton", "Vintage bootleg of a cute ghost"] },
+          { id: 11, title: "Retro 70s Groovy", emoji: "☮️", ideas: ["Wavy retro text 'Good Vibes Only'", "Psychedelic melting daisy flower", "70s roller skates with rainbow trails", "Groovy retro sunset with mountains", "Peace sign made of wildflowers", "Retro typography 'Stay Groovy'", "Mushroom with 70s wavy patterns", "Vintage camper van in 70s colors", "Groovy disco ball reflecting warm colors", "Retro 70s heart with stripes", "Wavy checkerboard pattern melting", "Butterfly in 70s retro color palette", "Sunburst with a smiley face", "Retro cassette tape 'Mix 1975'", "Groovy font 'Let it Be'"] },
+          { id: 12, title: "Rubber Hose Vintage", emoji: "🎩", ideas: ["1930s cartoon pie character walking", "Rubber hose style coffee cup smoking", "Vintage cartoon skull wearing gloves", "1930s style bomb character smiling", "Rubber hose cartoon cat with a knife", "Vintage animation devil character", "1930s cartoon ghost tipping a hat", "Rubber hose style heart character", "Vintage cartoon sun with an angry face", "1930s style pizza slice running", "Rubber hose cartoon grim reaper", "Vintage animation style flower boxing", "1930s cartoon moon playing a guitar", "Rubber hose style clock running out of time", "Vintage cartoon eyeball walking"] },
+          { id: 13, title: "Niche Hobbies", emoji: "🧶", ideas: ["Ball of yarn with knitting needles as swords", "D&D D20 dice crushing a character sheet", "Houseplant hoarder 'Just one more'", "Crochet hook working magic spells", "Vintage sewing machine with flowers", "Board game pieces forming an army", "A mountain of unpainted miniatures", "Pottery wheel spinning a galaxy", "Cross stitch hoop with 'No'", "A very full terrarium", "Baking tools forming a crest", "Aquarium with a tiny castle", "Origami crane flying", "Roller derby skates on fire", "A pile of obscure trading cards"] },
+          { id: 14, title: "Abstract Boho", emoji: "🏜️", ideas: ["Abstract terracotta sun and moon", "Minimalist boho arch with palm leaves", "Continuous one line drawing of a face", "Geometric abstract desert landscape", "Boho rainbow in muted earthy tones", "Abstract shapes resembling a woman", "Minimalist botanical line art", "Abstract composition with a vase and sun", "Boho style half moon and stars", "Continuous line drawing of a cat", "Abstract watercolor shapes in earth tones", "Boho celestial hands holding a sun", "Minimalist abstract coffee cup", "Geometric modern art sunburst", "Abstract boho eye symbol"] },
+          { id: 15, title: "Retro Outdoors", emoji: "🌲", ideas: ["Geometric retro mountain sunset badge", "Vintage national park patch design", "Silhouette of a bear in a pine forest", "Retro striped sunset over a lake", "Vintage compass rose design", "Campfire under a starry retro sky", "Hiking boots with wildflowers", "Canoe crossing a retro colored river", "Vintage 'Leave no trace' badge", "Retro mountain climbing carabiner", "Tent silhouette against a geometric moon", "Vintage enamel mug vector", "Retro evergreen tree line art", "Vintage outdoor adventure typography", "Silhouette of an eagle over mountains"] }
+        ];
+
+        let currentImage = null;
+        let isExpanded = false;
+
+        // Renderizado Dinámico Completo
+        const grid = document.getElementById('categoriesGrid');
+        TRENDING_CATEGORIES.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = "flex items-center gap-2 p-3 rounded-xl border transition-all text-[11px] font-bold uppercase tracking-wider text-left group bg-white/5 border-white/5 text-slate-400 hover:bg-indigo-600/10 hover:border-indigo-500/30 hover:text-white";
+            btn.innerHTML = `<span class="text-lg group-hover:scale-125 transition-transform">${cat.emoji}</span><span class="truncate">${cat.title}</span>`;
+            btn.onclick = () => {
+                const randomIdea = cat.ideas[Math.floor(Math.random() * cat.ideas.length)];
+                document.getElementById('ideaInput').value = randomIdea;
+                document.getElementById('statusMessage').classList.remove('hidden');
+            };
+            grid.appendChild(btn);
+        });
+
+        lucide.createIcons();
+
+        function toggleCategories() {
+            isExpanded = !isExpanded;
+            grid.className = isExpanded ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 transition-all duration-500 overflow-hidden max-h-[1500px]" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 transition-all duration-500 overflow-hidden max-h-[130px]";
+            document.getElementById('btnToggleText').innerText = isExpanded ? 'Ver Menos' : 'Explorar Todas';
+            document.getElementById('arrowToggle').style.transform = isExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        // Algoritmo de Croma Key Avanzado Anti-Lila
+        function processTransparentBackground(base64Image) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imageData.data;
+                    
+                    const targetR = 255, targetG = 0, targetB = 255;
+                    const distanceThreshold = 145;
+                    
+                    for (let i = 0; i < data.length; i += 4) {
+                        const r = data[i], g = data[i+1], b = data[i+2];
+                        const distance = Math.sqrt(Math.pow(r-targetR,2) + Math.pow(g-targetG,2) + Math.pow(b-targetB,2));
+                        
+                        if (distance < distanceThreshold) {
+                            data[i+3] = 0;
+                        } else if (distance < distanceThreshold + 40) {
+                            data[i+3] = ((distance - distanceThreshold) / 40) * 255;
+                            const gray = (r + g + b) / 3;
+                            data[i] = gray; data[i+1] = gray; data[i+2] = gray;
+                        }
+                    }
+                    ctx.putImageData(imageData, 0, 0);
+                    resolve(canvas.toDataURL("image/png"));
+                };
+                img.src = base64Image;
+            });
+        }
+
+        // Llamado Completo a las APIs de Google Gemini e Imagen 4
+        async function generateSticker() {
+            const idea = document.getElementById('ideaInput').value.trim();
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            
+            if (!idea) return;
+            if (!apiKey) {
+                alert("Por favor inserta tu API Key arriba a la derecha.");
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>`;
+            lucide.createIcons();
+
+            document.getElementById('previewPlaceholder').classList.add('hidden');
+            document.getElementById('previewResult').classList.add('hidden');
+            document.getElementById('previewLoading').classList.remove('hidden');
+            
+            document.getElementById('loadingStepText').innerText = 'Analizando Nicho y SEO...';
+
+            try {
+                const sysPrompt = `Act as an Expert Redbubble Designer. Return JSON only: { "title": "A short English viral title (max 5 words)", "description": "2 SEO optimized sentences.", "mainTags": "15 search-heavy tags separated by comma", "supportingTags": "14 niche tags separated by comma", "suggestedBgColor": "#HEXCODE", "optimizedImagePrompt": "High quality vector t-shirt illustration of [${idea}], flat colors, clean sharp edges, completely isolated on a SOLID FLAT #FF00FF magenta background. STRICTLY NO background shadows, NO floor, NO gradients. Masterpiece." }`;
+                
+                const textRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: `Idea: "${idea}"` }] }],
+                        systemInstruction: { parts: [{ text: sysPrompt }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                
+                const resJson = await textRes.json();
+                const rawText = resJson.candidates[0].content.parts[0].text;
+                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                const seoData = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
+
+                // Volcar MetaDatos en Interfaz
+                document.getElementById('titleText').innerText = seoData.title;
+                document.getElementById('rawMainTags').innerText = seoData.mainTags;
+                document.getElementById('rawSupportingTags').innerText = seoData.supportingTags;
+                
+                const mainTagsContainer = document.getElementById('tagsText');
+                mainTagsContainer.innerHTML = '';
+                seoData.mainTags.split(',').forEach(tag => {
+                    mainTagsContainer.innerHTML += `<span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-slate-400">${tag.trim()}</span>`;
+                });
+
+                const suppTagsContainer = document.getElementById('supportingTagsText');
+                suppTagsContainer.innerHTML = '';
+                seoData.supportingTags.split(',').forEach(tag => {
+                    suppTagsContainer.innerHTML += `<span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-slate-500 italic">${tag.trim()}</span>`;
+                });
+
+                document.getElementById('colorCode').innerText = seoData.suggestedBgColor;
+                document.getElementById('colorPreview').style.backgroundColor = seoData.suggestedBgColor;
+                document.getElementById('descText').innerText = seoData.description;
+
+                // Cambiar paneles visibles
+                document.getElementById('seoPlaceholder').classList.add('hidden');
+                document.getElementById('seoContainer').classList.remove('hidden');
+
+                // Paso de Imagen
+                document.getElementById('loadingStepText').innerText = 'Generando Ilustración HD...';
+                
+                const imgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        instances: { prompt: seoData.optimizedImagePrompt },
+                        parameters: { sampleCount: 1 }
+                    })
+                });
+                
+                const imgData = await imgRes.json();
+                const rawImg = `data:image/png;base64,${imgData.predictions[0].bytesBase64Encoded}`;
+
+                document.getElementById('loadingStepText').innerText = 'Eliminando Fondo (Anti-Lila)...';
+                currentImage = await processTransparentBackground(rawImg);
+                
+                document.getElementById('stickerImg').src = currentImage;
+                document.getElementById('previewLoading').classList.add('hidden');
+                document.getElementById('previewResult').classList.remove('hidden');
+                document.getElementById('downloadCard').classList.remove('hidden');
+
+            } catch (e) {
+                console.error(e);
+                alert("Hubo un error de conexión con la API de Google. Revisa los saldos o restricciones de tu API Key.");
+                document.getElementById('previewLoading').classList.add('hidden');
+                document.getElementById('previewPlaceholder').classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i> Diseñar Ahora`;
+                lucide.createIcons();
+            }
+        }
+
+        // Escalador en Alta resolución Canvas
+        function downloadMasterImage() {
+            if (!currentImage) return;
+            const size = parseInt(document.getElementById('exportSizeSlider').value);
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            const img = new Image();
+            img.onload = () => {
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                const scale = Math.min(size / img.width, size / img.height);
+                const w = img.width * scale;
+                const h = img.height * scale;
+                const x = (size - w) / 2;
+                const y = (size - h) / 2;
+                ctx.drawImage(img, x, y, w, h);
+                
+                const link = document.createElement('a');
+                link.download = `RB-Master-${size}px.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            };
+            img.src = currentImage;
+        }
+
+        function copyText(elementId) {
+            copyRawText(elementId);
+        }
+
+        function copyRawText(id) {
+            const text = document.getElementById(id).innerText;
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            alert("¡Copiado con éxito para pegar en Redbubble!");
+        }
+    </script>
+</body>
+</html>
